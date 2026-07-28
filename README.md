@@ -52,7 +52,7 @@ The system implements secure authentication, role-based authorization, workflow 
 ## 🔐 Authentication & Security
 
 - Spring Security authentication
-- Role-Based Access Control (Admin & Staff)
+- Role-Based Access Control (Admin, Staff & Auditor)
 - Protected REST APIs
 - Route Guards (Angular)
 - HTTP Authentication Interceptor
@@ -189,7 +189,7 @@ The system implements secure authentication, role-based authorization, workflow 
                         Spring Data JPA / Hibernate
                                        │
                         ┌──────────────▼──────────────┐
-                        │         PostgreSQl              │
+                        │         PostgreSQL             │
                         │                            │
                         │ Users                      │
                         │ Documents                  │
@@ -322,7 +322,7 @@ Every workflow transition is validated by the backend and recorded in the audit 
 
 - Spring Security Authentication
 - Role-Based Authorization
-- Admin & Staff Roles
+- Admin, Staff & Auditor Roles
 - Route Protection (Angular Guards)
 - HTTP Authentication Interceptor
 - Global Exception Handling
@@ -337,7 +337,7 @@ Every workflow transition is validated by the backend and recorded in the audit 
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| POST | `/api/auth/login` | User Login |
+| GET | `/api/auth/me` |  Get currently authenticated user |
 
 ---
 
@@ -349,6 +349,7 @@ Every workflow transition is validated by the backend and recorded in the audit 
 | GET | `/api/documents/{id}` | Get document by ID |
 | POST | `/api/documents` | Create document |
 | PUT | `/api/documents/{id}` | Update document |
+| DELETE | `/api/documents/{id}` | Delete document |
 
 ---
 
@@ -356,9 +357,9 @@ Every workflow transition is validated by the backend and recorded in the audit 
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| POST | `/api/workflow/{id}/submit` | Submit document |
-| POST | `/api/workflow/{id}/approve` | Approve document |
-| POST | `/api/workflow/{id}/reject` | Reject document |
+| POST | `/api/documents/{id}/submit` | Submit document |
+| POST | `/api/documents/{id}/approve` | Approve document |
+| POST | `/api/documents/{id}/reject` | Reject document |
 
 ---
 
@@ -367,6 +368,7 @@ Every workflow transition is validated by the backend and recorded in the audit 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
 | GET | `/api/audit` | Retrieve audit logs |
+| GET | `/api/documents/{id}/audit` | Get audit history for a specific document |
 
 ---
 
@@ -437,7 +439,7 @@ src/main/resources/application.properties
 Example configuration:
 
 ```properties
-spring.datasource.url=jdbc:mysql://localhost:3306/clinical_portal
+spring.datasource.url=jdbc:postgresql://localhost:5432/clinical_compliance_db
 spring.datasource.username=your_username
 spring.datasource.password=your_password
 
@@ -628,7 +630,7 @@ This project is intended for educational and portfolio purposes.
 
 <div align="center">
 
-### Built with ❤️ using Java, Spring Boot, Angular & MySQL
+### Built with ❤️ using Java, Spring Boot, Angular & PostgreSQL
 
 If you found this project useful, consider giving it a ⭐ on GitHub.
 
