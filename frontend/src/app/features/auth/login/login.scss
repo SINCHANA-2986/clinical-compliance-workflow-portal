@@ -1,0 +1,227 @@
+:host {
+  display: block;
+  min-height: 100vh;
+}
+
+.login-page {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+}
+
+.brand-panel {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 72px;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(45, 212, 191, 0.18), transparent 30%),
+    linear-gradient(145deg, #0f2942, #123d5a 55%, #0d5561);
+  color: white;
+}
+
+.brand-panel::after {
+  content: "";
+  position: absolute;
+  width: 440px;
+  height: 440px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 50%;
+  right: -180px;
+  bottom: -180px;
+}
+
+.brand-content {
+  position: relative;
+  z-index: 1;
+  max-width: 570px;
+}
+
+.brand-mark,
+.mobile-logo {
+  width: 54px;
+  height: 54px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: #27b6a5;
+  color: white;
+  font-size: 25px;
+  font-weight: 700;
+  margin-bottom: 32px;
+}
+
+.brand-content h1 {
+  margin: 0;
+  font-size: clamp(38px, 4vw, 58px);
+  line-height: 1.08;
+  letter-spacing: -2px;
+}
+
+.brand-content > p {
+  max-width: 530px;
+  margin: 26px 0 52px;
+  font-size: 17px;
+  line-height: 1.75;
+  color: #c7d9e5;
+}
+
+.workflow {
+  display: flex;
+  align-items: flex-start;
+  max-width: 430px;
+}
+
+.workflow > div:not(.line) {
+  text-align: center;
+}
+
+.workflow span {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  margin: auto;
+  border-radius: 50%;
+  background: rgba(39, 182, 165, 0.18);
+  border: 1px solid #38c9b7;
+  color: #8ee8dc;
+  font-weight: 700;
+}
+
+.workflow p {
+  margin: 9px 0 0;
+  color: #d7e4ec;
+  font-size: 13px;
+}
+
+.workflow .line {
+  flex: 1;
+  height: 1px;
+  margin: 20px 14px 0;
+  background: rgba(142, 232, 220, 0.4);
+}
+
+.login-panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px;
+  background: #f7f9fb;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 430px;
+}
+
+.mobile-logo {
+  display: none;
+}
+
+.eyebrow {
+  margin: 0 0 12px;
+  color: #138a80;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+h2 {
+  margin: 0;
+  color: #16293a;
+  font-size: 36px;
+  letter-spacing: -1px;
+}
+
+.subtitle {
+  margin: 12px 0 36px;
+  color: #718096;
+  line-height: 1.6;
+}
+
+.field {
+  margin-bottom: 22px;
+}
+
+label {
+  display: block;
+  margin-bottom: 8px;
+  color: #334155;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+input {
+  width: 100%;
+  height: 50px;
+  padding: 0 15px;
+  border: 1px solid #d5dde5;
+  border-radius: 8px;
+  outline: none;
+  background: white;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+input:focus {
+  border-color: #1ca99a;
+  box-shadow: 0 0 0 3px rgba(28, 169, 154, 0.12);
+}
+
+.error-message {
+  margin-bottom: 18px;
+  padding: 11px 13px;
+  border-radius: 7px;
+  background: #fff1f1;
+  color: #b42318;
+  font-size: 13px;
+}
+
+button {
+  width: 100%;
+  height: 50px;
+  margin-top: 4px;
+  border: 0;
+  border-radius: 8px;
+  background: #168f84;
+  color: white;
+  font-weight: 700;
+  transition: background 0.2s, transform 0.1s;
+}
+
+button:hover {
+  background: #117b72;
+}
+
+button:active {
+  transform: translateY(1px);
+}
+
+.security-note {
+  margin-top: 32px;
+  padding-top: 22px;
+  border-top: 1px solid #e2e8f0;
+  color: #8a97a6;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+@media (max-width: 850px) {
+  .login-page {
+    grid-template-columns: 1fr;
+  }
+
+  .brand-panel {
+    display: none;
+  }
+
+  .login-panel {
+    min-height: 100vh;
+    padding: 28px;
+  }
+
+  .mobile-logo {
+    display: grid;
+  }
+}

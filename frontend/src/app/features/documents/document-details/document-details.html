@@ -1,0 +1,707 @@
+<div class="portal">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+
+    <div>
+
+      <div class="brand">
+
+        <div class="brand-icon">
+          C
+        </div>
+
+        <div>
+          <strong>Clinical</strong>
+          <span>Compliance Portal</span>
+        </div>
+
+      </div>
+
+
+      <nav class="navigation">
+
+        <a
+          class="nav-item"
+          (click)="goToDashboard()"
+        >
+          <span class="nav-icon">▦</span>
+          Dashboard
+        </a>
+
+
+        <a class="nav-item active">
+          <span class="nav-icon">▤</span>
+          Document Details
+        </a>
+
+
+        @if (user()?.role === 'ADMIN') {
+
+          <a
+            class="nav-item"
+            (click)="goToReviewQueue()"
+          >
+            <span class="nav-icon">✓</span>
+            Review Queue
+          </a>
+
+        }
+
+      </nav>
+
+    </div>
+
+
+    <!-- Sidebar Footer -->
+    <div class="sidebar-footer">
+
+      @if (user(); as currentUser) {
+
+        <div class="user-profile">
+
+          <div class="avatar">
+            {{
+              currentUser.username
+                .charAt(0)
+                .toUpperCase()
+            }}
+          </div>
+
+          <div class="user-info">
+
+            <strong>
+              {{ currentUser.username }}
+            </strong>
+
+            <span>
+              {{ currentUser.role }}
+            </span>
+
+          </div>
+
+        </div>
+
+      }
+
+
+      <button
+        class="logout-button"
+        type="button"
+        (click)="logout()"
+      >
+        Sign Out
+      </button>
+
+    </div>
+
+  </aside>
+
+
+  <!-- Main -->
+  <main class="main">
+
+    <!-- Header -->
+    <header class="topbar">
+
+      <div>
+
+        <p class="eyebrow">
+          CLINICAL COMPLIANCE PORTAL
+        </p>
+
+        <h1>
+          Document Details
+        </h1>
+
+        <p class="subtitle">
+          Review document information and manage its workflow.
+        </p>
+
+      </div>
+
+
+      @if (user(); as currentUser) {
+
+        <div class="header-user">
+
+          <span>
+            Signed in as
+          </span>
+
+          <strong>
+            {{ currentUser.username }}
+          </strong>
+
+          <div class="role-badge">
+            {{ currentUser.role }}
+          </div>
+
+        </div>
+
+      }
+
+    </header>
+
+
+    <!-- Loading -->
+    @if (loading()) {
+
+      <div class="state-card">
+
+        <div class="spinner"></div>
+
+        <p>
+          Loading document...
+        </p>
+
+      </div>
+
+    }
+
+
+    <!-- Load Error -->
+    @else if (errorMessage() && !document()) {
+
+      <div class="state-card error-state">
+
+        <h3>
+          Unable to load document
+        </h3>
+
+        <p>
+          {{ errorMessage() }}
+        </p>
+
+        <button
+          type="button"
+          (click)="goToDashboard()"
+        >
+          Back to Dashboard
+        </button>
+
+      </div>
+
+    }
+
+
+    <!-- Document -->
+    @else if (document(); as currentDocument) {
+
+      <section class="document-card">
+
+
+        <!-- Document Header -->
+        <div class="document-header">
+
+          <div>
+
+            <div class="document-code">
+              {{ currentDocument.documentCode }}
+            </div>
+
+            <h2>
+              {{ currentDocument.title }}
+            </h2>
+
+            <p>
+              {{
+                currentDocument.description ||
+                'No description provided.'
+              }}
+            </p>
+
+          </div>
+
+
+          <span
+            class="status"
+            [class.status-draft]="
+              currentDocument.status === 'DRAFT'
+            "
+            [class.status-review]="
+              currentDocument.status === 'UNDER_REVIEW'
+            "
+            [class.status-approved]="
+              currentDocument.status === 'APPROVED'
+            "
+            [class.status-rejected]="
+              currentDocument.status === 'REJECTED'
+            "
+          >
+            {{ currentDocument.status }}
+          </span>
+
+        </div>
+
+
+        <!-- Document Information -->
+        <div class="section">
+
+          <h3>
+            Document Information
+          </h3>
+
+
+          <div class="details-grid">
+
+            <div class="detail">
+
+              <span>
+                Document Type
+              </span>
+
+              <strong>
+                {{ currentDocument.documentType }}
+              </strong>
+
+            </div>
+
+
+            <div class="detail">
+
+              <span>
+                Created By
+              </span>
+
+              <strong>
+                {{ currentDocument.createdBy }}
+              </strong>
+
+            </div>
+
+
+            <div class="detail">
+
+              <span>
+                Created
+              </span>
+
+              <strong>
+                {{
+                  currentDocument.createdAt
+                    | date:'MMM d, y, h:mm a'
+                }}
+              </strong>
+
+            </div>
+
+
+            <div class="detail">
+
+              <span>
+                Reviewed By
+              </span>
+
+              <strong>
+                {{ currentDocument.reviewedBy || '—' }}
+              </strong>
+
+            </div>
+
+
+            <div class="detail">
+
+              <span>
+                Reviewed
+              </span>
+
+              <strong>
+
+                @if (currentDocument.reviewedAt) {
+
+                  {{
+                    currentDocument.reviewedAt
+                      | date:'MMM d, y, h:mm a'
+                  }}
+
+                } @else {
+
+                  —
+
+                }
+
+              </strong>
+
+            </div>
+
+
+            <div class="detail">
+
+              <span>
+                Last Updated
+              </span>
+
+              <strong>
+
+                @if (currentDocument.updatedAt) {
+
+                  {{
+                    currentDocument.updatedAt
+                      | date:'MMM d, y, h:mm a'
+                  }}
+
+                } @else {
+
+                  —
+
+                }
+
+              </strong>
+
+            </div>
+
+          </div>
+
+        </div>
+
+
+        <!-- File Information -->
+        <div class="section">
+
+          <h3>
+            File Information
+          </h3>
+
+
+          <div class="details-grid">
+
+            <div class="detail">
+
+              <span>
+                File Name
+              </span>
+
+              <strong>
+                {{ currentDocument.fileName || '—' }}
+              </strong>
+
+            </div>
+
+
+            <div class="detail">
+
+              <span>
+                File Path
+              </span>
+
+              <strong>
+                {{ currentDocument.filePath || '—' }}
+              </strong>
+
+            </div>
+
+          </div>
+
+        </div>
+
+
+        <!-- Workflow -->
+        <div class="section workflow-section">
+
+          <div class="section-heading">
+
+            <div>
+
+              <h3>
+                Workflow
+              </h3>
+
+              <p>
+                Manage the compliance review status of this document.
+              </p>
+
+            </div>
+
+          </div>
+
+
+          <!-- Success -->
+          @if (successMessage()) {
+
+            <div class="success-banner">
+              {{ successMessage() }}
+            </div>
+
+          }
+
+
+          <!-- Error -->
+          @if (errorMessage()) {
+
+            <div class="error-banner">
+              {{ errorMessage() }}
+            </div>
+
+          }
+
+
+          <!-- DRAFT: Submit for review -->
+          @if (canSubmit()) {
+
+            <form
+              [formGroup]="commentsForm"
+              (ngSubmit)="submitForReview()"
+            >
+
+              <div class="form-group">
+
+                <label for="submission-comments">
+                  Submission Comments
+                </label>
+
+                <textarea
+                  id="submission-comments"
+                  rows="4"
+                  formControlName="comments"
+                  placeholder="Add optional comments for the reviewer"
+                ></textarea>
+
+              </div>
+
+
+              <div class="workflow-note">
+
+                <strong>
+                  Submit for Review
+                </strong>
+
+                <p>
+                  This will move the document from
+                  DRAFT to UNDER_REVIEW.
+                </p>
+
+              </div>
+
+
+              <div class="actions">
+
+                <button
+                  class="secondary-button"
+                  type="button"
+                  [disabled]="submitting()"
+                  (click)="goToDashboard()"
+                >
+                  Back
+                </button>
+
+
+                <button
+                  class="primary-button"
+                  type="submit"
+                  [disabled]="submitting()"
+                >
+
+                  @if (submitting()) {
+
+                    Submitting...
+
+                  } @else {
+
+                    Submit for Review
+
+                  }
+
+                </button>
+
+              </div>
+
+            </form>
+
+          }
+
+
+          <!-- ADMIN: Approve / Reject -->
+          @else if (canReview()) {
+
+            <form [formGroup]="commentsForm">
+
+              <div class="form-group">
+
+                <label for="review-comments">
+                  Review Comments
+                </label>
+
+                <textarea
+                  id="review-comments"
+                  rows="4"
+                  formControlName="comments"
+                  placeholder="Add comments about your compliance decision"
+                ></textarea>
+
+              </div>
+
+
+              <div class="workflow-note">
+
+                <strong>
+                  Administrative Review
+                </strong>
+
+                <p>
+                  Approve the document if it satisfies compliance
+                  requirements, or reject it if corrections are required.
+                </p>
+
+              </div>
+
+
+              <div class="actions">
+
+                <button
+                  class="secondary-button"
+                  type="button"
+                  [disabled]="submitting()"
+                  (click)="goToReviewQueue()"
+                >
+                  Back to Review Queue
+                </button>
+
+
+                <button
+                  class="reject-button"
+                  type="button"
+                  [disabled]="submitting()"
+                  (click)="rejectDocument()"
+                >
+
+                  @if (submitting()) {
+
+                    Processing...
+
+                  } @else {
+
+                    Reject Document
+
+                  }
+
+                </button>
+
+
+                <button
+                  class="primary-button"
+                  type="button"
+                  [disabled]="submitting()"
+                  (click)="approveDocument()"
+                >
+
+                  @if (submitting()) {
+
+                    Processing...
+
+                  } @else {
+
+                    Approve Document
+
+                  }
+
+                </button>
+
+              </div>
+
+            </form>
+
+          }
+
+
+          <!-- No action available -->
+          @else {
+
+            <div class="workflow-state">
+
+
+              @if (currentDocument.status === 'UNDER_REVIEW') {
+
+                <strong>
+                  Review in progress
+                </strong>
+
+                <p>
+                  This document has been submitted and is awaiting
+                  a compliance decision.
+                </p>
+
+              }
+
+
+              @else if (currentDocument.status === 'APPROVED') {
+
+                <strong>
+                  Document approved
+                </strong>
+
+                <p>
+                  This document has completed the compliance
+                  review process successfully.
+                </p>
+
+              }
+
+
+              @else if (currentDocument.status === 'REJECTED') {
+
+                <strong>
+                  Document rejected
+                </strong>
+
+                <p>
+                  This document did not pass the compliance review
+                  and may require corrections.
+                </p>
+
+              }
+
+
+              @else {
+
+                <strong>
+                  No workflow actions available
+                </strong>
+
+                <p>
+                  You do not currently have an available action
+                  for this document.
+                </p>
+
+              }
+
+            </div>
+
+
+            <div class="actions">
+
+              @if (user()?.role === 'ADMIN') {
+
+                <button
+                  class="secondary-button"
+                  type="button"
+                  (click)="goToReviewQueue()"
+                >
+                  Back to Review Queue
+                </button>
+
+              } @else {
+
+                <button
+                  class="secondary-button"
+                  type="button"
+                  (click)="goToDashboard()"
+                >
+                  Back to Dashboard
+                </button>
+
+              }
+
+            </div>
+
+          }
+
+        </div>
+
+      </section>
+
+    }
+
+  </main>
+
+</div>

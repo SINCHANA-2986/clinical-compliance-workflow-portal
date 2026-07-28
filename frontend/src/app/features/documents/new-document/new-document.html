@@ -1,0 +1,428 @@
+<div class="portal">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+
+    <div>
+
+      <div class="brand">
+
+        <div class="brand-icon">
+          C
+        </div>
+
+        <div>
+          <strong>Clinical</strong>
+          <span>Compliance Portal</span>
+        </div>
+
+      </div>
+
+
+      <nav class="navigation">
+
+        <a
+          class="nav-item"
+          (click)="cancel()"
+        >
+          <span class="nav-icon">▦</span>
+          Dashboard
+        </a>
+
+        <a class="nav-item">
+          <span class="nav-icon">▤</span>
+          Documents
+        </a>
+
+        <a class="nav-item active">
+          <span class="nav-icon">＋</span>
+          New Document
+        </a>
+
+      </nav>
+
+    </div>
+
+
+    <!-- Sidebar Footer -->
+    <div class="sidebar-footer">
+
+      @if (user(); as currentUser) {
+
+        <div class="user-profile">
+
+          <div class="avatar">
+            {{
+              currentUser.username
+                .charAt(0)
+                .toUpperCase()
+            }}
+          </div>
+
+          <div class="user-info">
+
+            <strong>
+              {{ currentUser.username }}
+            </strong>
+
+            <span>
+              {{ currentUser.role }}
+            </span>
+
+          </div>
+
+        </div>
+
+      }
+
+
+      <button
+        class="logout-button"
+        type="button"
+        (click)="logout()"
+      >
+        Sign Out
+      </button>
+
+    </div>
+
+  </aside>
+
+
+  <!-- Main Content -->
+  <main class="main">
+
+    <!-- Header -->
+    <header class="topbar">
+
+      <div>
+
+        <p class="eyebrow">
+          CLINICAL COMPLIANCE PORTAL
+        </p>
+
+        <h1>New Document</h1>
+
+        <p class="subtitle">
+          Create a new clinical or compliance document.
+        </p>
+
+      </div>
+
+
+      @if (user(); as currentUser) {
+
+        <div class="header-user">
+
+          <span>
+            Signed in as
+          </span>
+
+          <strong>
+            {{ currentUser.username }}
+          </strong>
+
+          <div class="role-badge">
+            {{ currentUser.role }}
+          </div>
+
+        </div>
+
+      }
+
+    </header>
+
+
+    <!-- Form Card -->
+    <section class="form-card">
+
+      <div class="form-header">
+
+        <div>
+
+          <h2>
+            Document Information
+          </h2>
+
+          <p>
+            Enter the details required to create a new
+            compliance document.
+          </p>
+
+        </div>
+
+        <span class="draft-badge">
+          DRAFT
+        </span>
+
+      </div>
+
+
+      <!-- Backend Error -->
+      @if (errorMessage()) {
+
+        <div class="error-banner">
+          {{ errorMessage() }}
+        </div>
+
+      }
+
+
+      <!-- Document Form -->
+      <form
+        [formGroup]="documentForm"
+        (ngSubmit)="createDocument()"
+      >
+
+        <div class="form-grid">
+
+
+          <!-- Document Code -->
+          <div class="form-group">
+
+            <label for="documentCode">
+              Document Code
+              <span>*</span>
+            </label>
+
+            <input
+              id="documentCode"
+              type="text"
+              maxlength="50"
+              formControlName="documentCode"
+              placeholder="e.g. DOC-003"
+            />
+
+
+            @if (
+              documentForm.controls.documentCode.touched &&
+              documentForm.controls.documentCode.errors?.['required']
+            ) {
+
+              <small class="field-error">
+                Document code is required.
+              </small>
+
+            }
+
+
+            @if (
+              documentForm.controls.documentCode.touched &&
+              documentForm.controls.documentCode.errors?.['maxlength']
+            ) {
+
+              <small class="field-error">
+                Document code must not exceed 50 characters.
+              </small>
+
+            }
+
+          </div>
+
+
+          <!-- Document Type -->
+          <div class="form-group">
+
+            <label for="documentType">
+              Document Type
+              <span>*</span>
+            </label>
+
+            <select
+              id="documentType"
+              formControlName="documentType"
+            >
+
+              <option value="">
+                Select document type
+              </option>
+
+              <option value="CLINICAL">
+                Clinical
+              </option>
+
+              <option value="COMPLIANCE">
+                Compliance
+              </option>
+
+              <option value="REGULATORY">
+                Regulatory
+              </option>
+
+              <option value="SAFETY">
+                Safety
+              </option>
+
+              <option value="QUALITY">
+                Quality
+              </option>
+
+            </select>
+
+
+            @if (
+              documentForm.controls.documentType.touched &&
+              documentForm.controls.documentType.errors?.['required']
+            ) {
+
+              <small class="field-error">
+                Document type is required.
+              </small>
+
+            }
+
+          </div>
+
+
+          <!-- Title -->
+          <div class="form-group full-width">
+
+            <label for="title">
+              Title
+              <span>*</span>
+            </label>
+
+            <input
+              id="title"
+              type="text"
+              maxlength="200"
+              formControlName="title"
+              placeholder="Enter document title"
+            />
+
+
+            @if (
+              documentForm.controls.title.touched &&
+              documentForm.controls.title.errors?.['required']
+            ) {
+
+              <small class="field-error">
+                Title is required.
+              </small>
+
+            }
+
+
+            @if (
+              documentForm.controls.title.touched &&
+              documentForm.controls.title.errors?.['maxlength']
+            ) {
+
+              <small class="field-error">
+                Title must not exceed 200 characters.
+              </small>
+
+            }
+
+          </div>
+
+
+          <!-- Description -->
+          <div class="form-group full-width">
+
+            <label for="description">
+              Description
+            </label>
+
+            <textarea
+              id="description"
+              rows="5"
+              formControlName="description"
+              placeholder="Describe the purpose and contents of this document"
+            ></textarea>
+
+          </div>
+
+
+          <!-- File Name -->
+          <div class="form-group">
+
+            <label for="fileName">
+              File Name
+            </label>
+
+            <input
+              id="fileName"
+              type="text"
+              formControlName="fileName"
+              placeholder="e.g. safety-assessment.pdf"
+            />
+
+          </div>
+
+
+          <!-- File Path -->
+          <div class="form-group">
+
+            <label for="filePath">
+              File Path
+            </label>
+
+            <input
+              id="filePath"
+              type="text"
+              formControlName="filePath"
+              placeholder="/documents/safety-assessment.pdf"
+            />
+
+          </div>
+
+        </div>
+
+
+        <!-- Workflow Information -->
+        <div class="form-note">
+
+          <strong>
+            Workflow status
+          </strong>
+
+          <p>
+            New documents are automatically created with
+            DRAFT status. You can submit the document for
+            review after creation.
+          </p>
+
+        </div>
+
+
+        <!-- Form Actions -->
+        <div class="form-actions">
+
+          <button
+            class="secondary-button"
+            type="button"
+            [disabled]="submitting()"
+            (click)="cancel()"
+          >
+            Cancel
+          </button>
+
+
+          <button
+            class="primary-button"
+            type="submit"
+            [disabled]="submitting()"
+          >
+
+            @if (submitting()) {
+
+              Creating...
+
+            } @else {
+
+              Create Document
+
+            }
+
+          </button>
+
+        </div>
+
+      </form>
+
+    </section>
+
+  </main>
+
+</div>

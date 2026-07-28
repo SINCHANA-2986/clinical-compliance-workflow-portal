@@ -1,0 +1,323 @@
+<div class="portal">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+
+    <div>
+
+      <div class="brand">
+
+        <div class="brand-icon">
+          C
+        </div>
+
+        <div>
+          <strong>Clinical</strong>
+          <span>Compliance Portal</span>
+        </div>
+
+      </div>
+
+
+      <nav class="navigation">
+
+        <a
+          class="nav-item"
+          (click)="goToDashboard()"
+        >
+          <span class="nav-icon">▦</span>
+          Dashboard
+        </a>
+
+        <a
+          class="nav-item active"
+        >
+          <span class="nav-icon">✓</span>
+          Review Queue
+        </a>
+
+      </nav>
+
+    </div>
+
+
+    <div class="sidebar-footer">
+
+      @if (user(); as currentUser) {
+
+        <div class="user-profile">
+
+          <div class="avatar">
+            {{
+              currentUser.username
+                .charAt(0)
+                .toUpperCase()
+            }}
+          </div>
+
+          <div class="user-info">
+
+            <strong>
+              {{ currentUser.username }}
+            </strong>
+
+            <span>
+              {{ currentUser.role }}
+            </span>
+
+          </div>
+
+        </div>
+
+      }
+
+
+      <button
+        class="logout-button"
+        type="button"
+        (click)="logout()"
+      >
+        Sign Out
+      </button>
+
+    </div>
+
+  </aside>
+
+
+  <!-- Main -->
+  <main class="main">
+
+    <header class="topbar">
+
+      <div>
+
+        <p class="eyebrow">
+          CLINICAL COMPLIANCE PORTAL
+        </p>
+
+        <h1>Review Queue</h1>
+
+        <p class="subtitle">
+          Review clinical and compliance documents awaiting a decision.
+        </p>
+
+      </div>
+
+
+      @if (user(); as currentUser) {
+
+        <div class="header-user">
+
+          <span>
+            Signed in as
+          </span>
+
+          <strong>
+            {{ currentUser.username }}
+          </strong>
+
+          <div class="role-badge">
+            {{ currentUser.role }}
+          </div>
+
+        </div>
+
+      }
+
+    </header>
+
+
+    @if (loading()) {
+
+      <div class="state-card">
+
+        <div class="spinner"></div>
+
+        <p>
+          Loading review queue...
+        </p>
+
+      </div>
+
+    } @else if (errorMessage()) {
+
+      <div class="state-card error-state">
+
+        <h3>
+          Unable to load review queue
+        </h3>
+
+        <p>
+          {{ errorMessage() }}
+        </p>
+
+        <button
+          type="button"
+          (click)="loadReviewQueue()"
+        >
+          Try Again
+        </button>
+
+      </div>
+
+    } @else {
+
+      <section class="review-panel">
+
+        <div class="panel-header">
+
+          <div>
+
+            <h2>
+              Documents Awaiting Review
+            </h2>
+
+            <p>
+              Documents submitted by staff and currently
+              waiting for an administrative decision.
+            </p>
+
+          </div>
+
+
+          <div class="queue-count">
+
+            <span>
+              Pending Reviews
+            </span>
+
+            <strong>
+              {{ documents().length }}
+            </strong>
+
+          </div>
+
+        </div>
+
+
+        @if (documents().length === 0) {
+
+          <div class="empty-state">
+
+            <div class="empty-icon">
+              ✓
+            </div>
+
+            <h3>
+              Review queue is clear
+            </h3>
+
+            <p>
+              There are currently no documents awaiting review.
+            </p>
+
+          </div>
+
+        } @else {
+
+          <div class="table-wrapper">
+
+            <table>
+
+              <thead>
+
+                <tr>
+                  <th>Document</th>
+                  <th>Type</th>
+                  <th>Status</th>
+                  <th>Submitted By</th>
+                  <th>Created</th>
+                  <th>Action</th>
+                </tr>
+
+              </thead>
+
+
+              <tbody>
+
+                @for (
+                  document of documents();
+                  track document.id
+                ) {
+
+                  <tr>
+
+                    <td>
+
+                      <div class="document-name">
+
+                        <strong
+                          class="document-link"
+                          (click)="openDocument(document.id)"
+                        >
+                          {{ document.documentCode }}
+                        </strong>
+
+                        <span>
+                          {{ document.title }}
+                        </span>
+
+                      </div>
+
+                    </td>
+
+
+                    <td>
+                      {{ document.documentType }}
+                    </td>
+
+
+                    <td>
+
+                      <span class="status status-review">
+                        {{ document.status }}
+                      </span>
+
+                    </td>
+
+
+                    <td>
+                      {{ document.createdBy }}
+                    </td>
+
+
+                    <td>
+                      {{
+                        document.createdAt
+                          | date:'MMM d, y'
+                      }}
+                    </td>
+
+
+                    <td>
+
+                      <button
+                        class="review-button"
+                        type="button"
+                        (click)="openDocument(document.id)"
+                      >
+                        Review
+                      </button>
+
+                    </td>
+
+                  </tr>
+
+                }
+
+              </tbody>
+
+            </table>
+
+          </div>
+
+        }
+
+      </section>
+
+    }
+
+  </main>
+
+</div>

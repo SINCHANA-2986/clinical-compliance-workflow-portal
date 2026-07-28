@@ -1,0 +1,532 @@
+<div class="portal">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+
+    <div>
+
+      <!-- Brand -->
+      <div class="brand">
+
+        <div class="brand-icon">
+          C
+        </div>
+
+        <div>
+          <strong>Clinical</strong>
+          <span>Compliance Portal</span>
+        </div>
+
+      </div>
+
+
+      <!-- Navigation -->
+      <nav class="navigation">
+
+        <a
+          class="nav-item"
+          (click)="goToDashboard()"
+        >
+          <span class="nav-icon">▦</span>
+          Dashboard
+        </a>
+
+
+        <a
+          class="nav-item"
+          (click)="goToDashboard()"
+        >
+          <span class="nav-icon">▤</span>
+          Documents
+        </a>
+
+
+        @if (user()?.role === 'ADMIN') {
+
+          <a
+            class="nav-item"
+            (click)="goToReviewQueue()"
+          >
+            <span class="nav-icon">✓</span>
+            Review Queue
+          </a>
+
+        }
+
+
+        <a class="nav-item active">
+          <span class="nav-icon">⌕</span>
+          Audit Trail
+        </a>
+
+
+        <a class="nav-item">
+          <span class="nav-icon">▥</span>
+          Reports
+        </a>
+
+      </nav>
+
+    </div>
+
+
+    <!-- Sidebar Footer -->
+    <div class="sidebar-footer">
+
+      @if (user(); as currentUser) {
+
+        <div class="user-profile">
+
+          <div class="avatar">
+            {{
+              currentUser.username
+                .charAt(0)
+                .toUpperCase()
+            }}
+          </div>
+
+          <div class="user-info">
+
+            <strong>
+              {{ currentUser.username }}
+            </strong>
+
+            <span>
+              {{ currentUser.role }}
+            </span>
+
+          </div>
+
+        </div>
+
+      }
+
+
+      <button
+        class="logout-button"
+        type="button"
+        (click)="logout()"
+      >
+        Sign Out
+      </button>
+
+    </div>
+
+  </aside>
+
+
+  <!-- Main -->
+  <main class="main">
+
+
+    <!-- Header -->
+    <header class="topbar">
+
+      <div>
+
+        <p class="eyebrow">
+          CLINICAL COMPLIANCE PORTAL
+        </p>
+
+        <h1>
+          Audit Trail
+        </h1>
+
+        <p class="subtitle">
+          Review workflow activity and compliance history
+          across clinical documents.
+        </p>
+
+      </div>
+
+
+      @if (user(); as currentUser) {
+
+        <div class="header-user">
+
+          <span>
+            Signed in as
+          </span>
+
+          <strong>
+            {{ currentUser.username }}
+          </strong>
+
+          <div class="role-badge">
+            {{ currentUser.role }}
+          </div>
+
+        </div>
+
+      }
+
+    </header>
+
+
+    <!-- Loading -->
+    @if (loading()) {
+
+      <div class="state-card">
+
+        <div class="spinner"></div>
+
+        <p>
+          Loading audit trail...
+        </p>
+
+      </div>
+
+    }
+
+
+    <!-- Error -->
+    @else if (errorMessage()) {
+
+      <div class="state-card error-state">
+
+        <h3>
+          Unable to load audit trail
+        </h3>
+
+        <p>
+          {{ errorMessage() }}
+        </p>
+
+        <button
+          type="button"
+          (click)="loadAuditLogs()"
+        >
+          Try Again
+        </button>
+
+      </div>
+
+    }
+
+
+    <!-- Audit Content -->
+    @else {
+
+
+      <!-- Statistics -->
+      <section class="stats">
+
+        <div class="stat-card">
+
+          <div class="stat-label">
+            Total Events
+          </div>
+
+          <div class="stat-value">
+            {{ totalEvents() }}
+          </div>
+
+          <div class="stat-description">
+            Recorded workflow actions
+          </div>
+
+        </div>
+
+
+        <div class="stat-card">
+
+          <div class="stat-label">
+            Submissions
+          </div>
+
+          <div class="stat-value">
+            {{ submissionEvents() }}
+          </div>
+
+          <div class="stat-description">
+            Submitted for review
+          </div>
+
+        </div>
+
+
+        <div class="stat-card">
+
+          <div class="stat-label">
+            Approvals
+          </div>
+
+          <div class="stat-value">
+            {{ approvalEvents() }}
+          </div>
+
+          <div class="stat-description">
+            Documents approved
+          </div>
+
+        </div>
+
+
+        <div class="stat-card">
+
+          <div class="stat-label">
+            Rejections
+          </div>
+
+          <div class="stat-value">
+            {{ rejectionEvents() }}
+          </div>
+
+          <div class="stat-description">
+            Documents rejected
+          </div>
+
+        </div>
+
+      </section>
+
+
+      <!-- Audit Panel -->
+      <section class="audit-panel">
+
+        <div class="panel-header">
+
+          <div>
+
+            <h2>
+              Workflow Activity
+            </h2>
+
+            <p>
+              Chronological record of document
+              workflow transitions.
+            </p>
+
+          </div>
+
+
+          <div class="event-count">
+            {{ totalEvents() }}
+            events
+          </div>
+
+        </div>
+
+
+        @if (auditLogs().length === 0) {
+
+          <div class="empty-state">
+
+            <div class="empty-icon">
+              ⌕
+            </div>
+
+            <h3>
+              No audit activity
+            </h3>
+
+            <p>
+              Workflow events will appear here
+              when documents are submitted,
+              approved or rejected.
+            </p>
+
+          </div>
+
+        } @else {
+
+          <div class="table-wrapper">
+
+            <table>
+
+              <thead>
+
+                <tr>
+                  <th>Timestamp</th>
+                  <th>Document</th>
+                  <th>Action</th>
+                  <th>Performed By</th>
+                  <th>Previous Status</th>
+                  <th>New Status</th>
+                  <th>Comments</th>
+                </tr>
+
+              </thead>
+
+
+              <tbody>
+
+                @for (
+                  log of auditLogs();
+                  track log.id
+                ) {
+
+                  <tr>
+
+                    <!-- Timestamp -->
+                    <td class="timestamp-cell">
+
+                      <strong>
+                        {{
+                          log.timestamp
+                            | date:'MMM d, y'
+                        }}
+                      </strong>
+
+                      <span>
+                        {{
+                          log.timestamp
+                            | date:'h:mm a'
+                        }}
+                      </span>
+
+                    </td>
+
+
+                    <!-- Document -->
+                    <td>
+
+                      <button
+                        class="document-link"
+                        type="button"
+                        (click)="openDocument(log.documentId)"
+                      >
+                        Document #{{ log.documentId }}
+                      </button>
+
+                    </td>
+
+
+                    <!-- Action -->
+                    <td>
+
+                      <span
+                        class="action-badge"
+                        [class.action-submit]="
+                          log.action === 'DOCUMENT_SUBMITTED'
+                        "
+                        [class.action-approve]="
+                          log.action === 'DOCUMENT_APPROVED'
+                        "
+                        [class.action-reject]="
+                          log.action === 'DOCUMENT_REJECTED'
+                        "
+                      >
+                        {{
+                          log.action === 'DOCUMENT_SUBMITTED'
+                            ? 'Submitted'
+                            : log.action === 'DOCUMENT_APPROVED'
+                              ? 'Approved'
+                              : log.action === 'DOCUMENT_REJECTED'
+                                ? 'Rejected'
+                                : log.action
+                        }}
+                      </span>
+
+                    </td>
+
+
+                    <!-- Performed By -->
+                    <td>
+
+                      <div class="performed-by">
+
+                        <div class="small-avatar">
+                          {{
+                            log.performedBy
+                              .charAt(0)
+                              .toUpperCase()
+                          }}
+                        </div>
+
+                        <strong>
+                          {{ log.performedBy }}
+                        </strong>
+
+                      </div>
+
+                    </td>
+
+
+                    <!-- Previous Status -->
+                    <td>
+
+                      @if (log.previousStatus) {
+
+                        <span
+                          class="status"
+                          [class.status-draft]="
+                            log.previousStatus === 'DRAFT'
+                          "
+                          [class.status-review]="
+                            log.previousStatus === 'UNDER_REVIEW'
+                          "
+                          [class.status-approved]="
+                            log.previousStatus === 'APPROVED'
+                          "
+                          [class.status-rejected]="
+                            log.previousStatus === 'REJECTED'
+                          "
+                        >
+                          {{ log.previousStatus }}
+                        </span>
+
+                      } @else {
+
+                        <span class="muted">
+                          —
+                        </span>
+
+                      }
+
+                    </td>
+
+
+                    <!-- New Status -->
+                    <td>
+
+                      <span
+                        class="status"
+                        [class.status-draft]="
+                          log.newStatus === 'DRAFT'
+                        "
+                        [class.status-review]="
+                          log.newStatus === 'UNDER_REVIEW'
+                        "
+                        [class.status-approved]="
+                          log.newStatus === 'APPROVED'
+                        "
+                        [class.status-rejected]="
+                          log.newStatus === 'REJECTED'
+                        "
+                      >
+                        {{ log.newStatus }}
+                      </span>
+
+                    </td>
+
+
+                    <!-- Comments -->
+                    <td class="comments-cell">
+
+                      {{
+                        log.comments ||
+                        'No comments provided.'
+                      }}
+
+                    </td>
+
+                  </tr>
+
+                }
+
+              </tbody>
+
+            </table>
+
+          </div>
+
+        }
+
+      </section>
+
+    }
+
+  </main>
+
+</div>

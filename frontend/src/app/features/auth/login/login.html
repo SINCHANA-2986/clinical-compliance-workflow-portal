@@ -1,0 +1,116 @@
+<div class="login-page">
+
+  <section class="brand-panel">
+
+    <div class="brand-content">
+
+      <div class="brand-mark">
+        C
+      </div>
+
+      <h1>Clinical Document &<br>Compliance Portal</h1>
+
+      <p>
+        Secure enterprise workflow management for clinical
+        documentation, compliance review and audit reporting.
+      </p>
+
+      <div class="workflow">
+
+        <div>
+          <span>1</span>
+          <p>Draft</p>
+        </div>
+
+        <div class="line"></div>
+
+        <div>
+          <span>2</span>
+          <p>Review</p>
+        </div>
+
+        <div class="line"></div>
+
+        <div>
+          <span>3</span>
+          <p>Decision</p>
+        </div>
+
+      </div>
+
+    </div>
+
+  </section>
+
+  <section class="login-panel">
+
+    <div class="login-card">
+
+      <div class="mobile-logo">C</div>
+
+      <p class="eyebrow">SECURE ACCESS</p>
+
+      <h2>Welcome back</h2>
+
+      <p class="subtitle">
+        Sign in to access the compliance workflow portal.
+      </p>
+
+      <form (ngSubmit)="login()">
+
+        <div class="field">
+          <label for="username">Username</label>
+
+          <input
+            id="username"
+            name="username"
+            type="text"
+            [(ngModel)]="username"
+            placeholder="Enter your username"
+            autocomplete="username"
+          />
+        </div>
+
+        <div class="field">
+          <label for="password">Password</label>
+
+          <input
+            id="password"
+            name="password"
+            type="password"
+            [(ngModel)]="password"
+            placeholder="Enter your password"
+            autocomplete="current-password"
+          />
+        </div>
+
+        @if (errorMessage) {
+          <div class="error-message">
+            {{ errorMessage }}
+          </div>
+        }
+
+        <button 
+          type="submit"
+           [disabled]="isLoading"
+        >
+          @if (isLoading) {
+            Signing in...
+          } @else {
+            Sign In
+          }
+        
+        </button>
+
+      </form>
+
+      <div class="security-note">
+        Authorized personnel only. All workflow activity is
+        recorded for compliance and auditing purposes.
+      </div>
+
+    </div>
+
+  </section>
+
+</div>
