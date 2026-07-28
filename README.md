@@ -10,7 +10,7 @@ A full-stack enterprise application for managing clinical documents, compliance 
 ![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.x-6DB33F?style=for-the-badge&logo=springboot)
 ![Angular](https://img.shields.io/badge/Angular-19-DD0031?style=for-the-badge&logo=angular)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript)
-![MySQL](https://img.shields.io/badge/MySQL-4479A1?style=for-the-badge&logo=mysql)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
 ![Spring Security](https://img.shields.io/badge/Spring_Security-6DB33F?style=for-the-badge&logo=springsecurity)
 ![Hibernate](https://img.shields.io/badge/Hibernate-59666C?style=for-the-badge&logo=hibernate)
 ![JasperReports](https://img.shields.io/badge/JasperReports-PDF_Report-blue?style=for-the-badge)
@@ -154,7 +154,7 @@ The system implements secure authentication, role-based authorization, workflow 
 | **Backend** | Java 21, Spring Boot |
 | **Security** | Spring Security |
 | **ORM** | Hibernate, Spring Data JPA |
-| **Database** | MySQL |
+| **Database** | PostgreSQL |
 | **Reporting** | JasperReports |
 | **API** | REST APIs |
 | **Build Tools** | Maven, npm |
@@ -189,7 +189,7 @@ The system implements secure authentication, role-based authorization, workflow 
                         Spring Data JPA / Hibernate
                                        │
                         ┌──────────────▼──────────────┐
-                        │          MySQL              │
+                        │         PostgreSQl              │
                         │                            │
                         │ Users                      │
                         │ Documents                  │
@@ -216,7 +216,7 @@ Service Layer
 Repository Layer
         │
         ▼
-MySQL Database
+PostgreSQL Database
 ```
 
 ### Frontend
@@ -380,7 +380,7 @@ Every workflow transition is validated by the backend and recorded in the audit 
 
 # 💾 Database Entities
 
-The application uses a relational MySQL database consisting of the following core entities:
+The application uses a relational PostgreSQL database consisting of the following core entities:
 
 | Entity | Purpose |
 |---------|---------|
@@ -415,7 +415,7 @@ Before running the application, ensure the following tools are installed:
 | Maven | 3.9+ |
 | Node.js | 20+ |
 | Angular CLI | 19+ |
-| MySQL | 8.0+ |
+| PostgreSQL | 16+  |
 | Git | Latest |
 
 ---
@@ -538,7 +538,7 @@ Through this project, I gained hands-on experience with:
 - Spring Boot & Spring Security
 - Angular Standalone Components
 - Hibernate & Spring Data JPA
-- MySQL Database Design
+- PostgreSQL Database Design
 - Authentication & Authorization
 - Workflow Engine Design
 - Audit Logging
@@ -567,7 +567,7 @@ Through this project, I gained hands-on experience with:
 # 🏆 Key Achievements
 
 - Built a complete full-stack enterprise application
-- Developed 20+ REST API endpoints
+- Developed 10+ REST API endpoints
 - Implemented secure role-based authentication
 - Designed a complete clinical document workflow
 - Generated compliance reports using JasperReports
