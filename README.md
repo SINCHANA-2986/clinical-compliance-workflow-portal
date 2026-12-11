@@ -1,638 +1,212 @@
-# 🏥 Clinical Compliance Workflow Portal
+<div align="center">
+
+# Clinical Compliance Workflow Portal
+
+**Draft → review → approve, with every decision on the record.**
+
+A full-stack portal for regulated document workflows. Staff draft clinical documents, admins approve or reject them, auditors read the trail, and anyone with the right role can export a compliance PDF. The backend enforces a four-state workflow, and each status change and its audit entry are saved together in a single transaction, so a document can't change state without a record of who changed it.
+
+![Java](https://img.shields.io/badge/Java-17%2B-ED8B00?logo=openjdk&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.1-6DB33F?logo=springboot&logoColor=white)
+![Angular](https://img.shields.io/badge/Angular-21-DD0031?logo=angular&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
+![JasperReports](https://img.shields.io/badge/JasperReports-7.0.3-1f2428)
+
+</div>
+
+## At a glance
+
+| Property | What the code does | Where to check |
+|---|---|---|
+| **Workflow** | 4 states: `DRAFT → UNDER_REVIEW → APPROVED / REJECTED`. Any other move returns `409 Conflict` | `WorkflowService.java`, `WorkflowStatus.java` |
+| **Audit trail** | Each transition writes actor, action, previous/new status, comment and timestamp in the same `@Transactional` call as the status change | `WorkflowService.java`, `AuditService.java`, `AuditLog.java` |
+| **Access control** | 3 roles (`ADMIN`, `STAFF`, `AUDITOR`) enforced per endpoint on the server, and mirrored in the UI | `SecurityConfig.java`, `dashboard.html` |
+| **Authentication** | HTTP Basic against users in PostgreSQL, passwords hashed with BCrypt | `SecurityConfig.java`, `CustomUserDetailsService.java` |
+| **Edit rules** | Only `DRAFT` documents can be edited or deleted, and only by their author or an admin | `DocumentService.java` |
+| **API** | 12 REST endpoints, consistent JSON errors (`400 / 403 / 404 / 409`) | `controller/`, `GlobalExceptionHandler.java` |
+| **Reporting** | One-click compliance PDF compiled from a JasperReports template | `ReportService.java`, `compliance-report.jrxml` |
 
 <div align="center">
 
-### Enterprise Clinical Document Management & Compliance Workflow System
+<img src="screenshots/dashboard-admin.png" alt="Admin dashboard showing document counts by status and recent documents" width="100%">
 
-A full-stack enterprise application for managing clinical documents, compliance reviews, approval workflows, audit trails, and PDF reporting.
-
-![Java](https://img.shields.io/badge/Java-21-orange?style=for-the-badge&logo=openjdk)
-![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.x-6DB33F?style=for-the-badge&logo=springboot)
-![Angular](https://img.shields.io/badge/Angular-19-DD0031?style=for-the-badge&logo=angular)
-![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
-![Spring Security](https://img.shields.io/badge/Spring_Security-6DB33F?style=for-the-badge&logo=springsecurity)
-![Hibernate](https://img.shields.io/badge/Hibernate-59666C?style=for-the-badge&logo=hibernate)
-![JasperReports](https://img.shields.io/badge/JasperReports-PDF_Report-blue?style=for-the-badge)
+<sub>Admin dashboard: document counts by status, recent activity, and role-aware actions.</sub>
 
 </div>
 
 ---
 
-# 📌 Overview
+## How it works
 
-Clinical organizations require secure workflows for document creation, compliance review, approval tracking, and audit reporting.
-
-The **Clinical Compliance Workflow Portal** is an enterprise-grade web application that streamlines the complete lifecycle of clinical documentation—from document creation to review, approval, auditing, and report generation.
-
-The system implements secure authentication, role-based authorization, workflow management, audit logging, and PDF reporting using a modern full-stack architecture.
-
----
-
-## 📑 Table of Contents
-
-- [Overview](#-overview)
-- [Key Features](#-key-features)
-- [Application Screenshots](#-application-screenshots)
-- [Technology Stack](#-technology-stack)
-- [System Architecture](#-system-architecture)
-- [Application Architecture](#-application-architecture)
-- [Project Structure](#-project-structure)
-- [Document Workflow](#-document-workflow)
-- [Security Features](#-security-features)
-- [REST API Endpoints](#-rest-api-endpoints)
-- [Database Entities](#-database-entities)
-- [Getting Started](#-getting-started)
-- [Future Enhancements](#-future-enhancements)
-- [Learning Outcomes](#-learning-outcomes)
-- [Author](#-author)
-
-# ✨ Key Features
-
-## 🔐 Authentication & Security
-
-- Spring Security authentication
-- Role-Based Access Control (Admin, Staff & Auditor)
-- Protected REST APIs
-- Route Guards (Angular)
-- HTTP Authentication Interceptor
-
----
-
-## 📄 Document Management
-
-- Create clinical documents
-- View document details
-- Update document metadata
-- Document lifecycle tracking
-- Document status management
-
----
-
-## 🔄 Workflow Engine
-
-- Draft workflow
-- Submit for review
-- Under Review
-- Approval workflow
-- Rejection handling
-- Workflow validation
-
----
-
-## 📊 Dashboard Analytics
-
-- Total Documents
-- Draft Documents
-- Under Review
-- Approved Documents
-- Rejected Documents
-- Recent Documents Table
-
----
-
-## 📋 Audit Trail
-
-- Complete workflow history
-- Previous & current status
-- Timestamp tracking
-- User activity logs
-- Review comments
-- Chronological audit events
-
----
-
-## 📑 Reporting
-
-- Generate Compliance PDF Reports
-- JasperReports Integration
-- Downloadable reports
-- Workflow summary
-- Document statistics
-
----
-
-## 🎨 Modern User Interface
-
-- Responsive Angular UI
-- Enterprise dashboard
-- Professional sidebar navigation
-- Status badges
-- Data tables
-- Form validation
-- Clean design system
-
----
-
-# 📷 Application Screenshots
-
-| Login | Dashboard |
-|-------|-----------|
-| ![](screenshots/login-page.png) | ![](screenshots/dashboard-admin.png) |
-
-| Documents | Document Details |
-|-----------|------------------|
-| ![](screenshots/documents-page.png) | ![](screenshots/document-details.png) |
-
-| New Document | Review Queue |
-|-------------|--------------|
-| ![](screenshots/new-document.png) | ![](screenshots/review-queue.png) |
-
-| Audit Trail | Reports |
-|------------|---------|
-| ![](screenshots/audit-trail.png) | ![](screenshots/compliance-reports.png) |
-
-| Staff Dashboard | Generated PDF |
-|----------------|---------------|
-| ![](screenshots/dashboard-staff.png) | ![](screenshots/generated-pdf-report.png) |
-
-# 🛠 Technology Stack
-
-| Category | Technologies |
-|-----------|--------------|
-| **Frontend** | Angular 19, TypeScript, HTML5, SCSS |
-| **Backend** | Java 21, Spring Boot |
-| **Security** | Spring Security |
-| **ORM** | Hibernate, Spring Data JPA |
-| **Database** | PostgreSQL |
-| **Reporting** | JasperReports |
-| **API** | REST APIs |
-| **Build Tools** | Maven, npm |
-| **Version Control** | Git & GitHub |
-
----
-# 🏗️ System Architecture
-
-```text
-                        ┌─────────────────────────────┐
-                        │        Angular 19 UI        │
-                        │                             │
-                        │ Dashboard                   │
-                        │ Documents                   │
-                        │ Review Queue                │
-                        │ Audit Trail                 │
-                        │ Reports                     │
-                        └──────────────┬──────────────┘
-                                       │
-                           HTTP / REST API Calls
-                                       │
-                        ┌──────────────▼──────────────┐
-                        │     Spring Boot Backend     │
-                        │                            │
-                        │ Authentication             │
-                        │ Document Management        │
-                        │ Workflow Engine            │
-                        │ Audit Service             │
-                        │ Report Service            │
-                        └──────────────┬──────────────┘
-                                       │
-                        Spring Data JPA / Hibernate
-                                       │
-                        ┌──────────────▼──────────────┐
-                        │         PostgreSQL             │
-                        │                            │
-                        │ Users                      │
-                        │ Documents                  │
-                        │ Audit Logs                 │
-                        └─────────────────────────────┘
+```mermaid
+flowchart LR
+  subgraph Browser["Angular 21 SPA · :4200"]
+    UI["Dashboard · Documents · Review queue<br/>Audit trail · Reports"]
+    G["authGuard + authInterceptor<br/>Basic header on every call"]
+  end
+  subgraph API["Spring Boot · :8080"]
+    SEC["Spring Security<br/>role rules per endpoint"]
+    C["Controllers<br/>documents · workflow · audit · reports · auth"]
+    S["Services<br/>DocumentService · WorkflowService<br/>AuditService · ReportService"]
+    J["JasperReports<br/>compliance-report.jrxml → PDF"]
+  end
+  DB[("PostgreSQL<br/>app_users · documents · audit_logs")]
+  UI --> G -->|"REST + HTTP Basic"| SEC --> C --> S
+  S -->|"Spring Data JPA"| DB
+  S --> J
 ```
 
----
+- **The server decides the workflow.** The UI hides buttons a role can't use, but the rules live in `SecurityConfig` (who) and `WorkflowService` (when). Calling the API directly still can't skip review: only an admin can approve, and only from `UNDER_REVIEW`.
+- **Status and audit entry are saved together.** `submit`, `approve` and `reject` each change the status and write the `AuditLog` row inside one transaction. If either write fails, both roll back.
+- **Locked after submission.** Once a document leaves `DRAFT`, edits and deletes return `409`. An approved record stays as it was approved.
+- **Layered on purpose.** Controllers → services → repositories, with DTOs at the edge so entities never leave the API.
 
-# 🏛 Application Architecture
+## Workflow and roles
 
-The project follows a layered enterprise architecture that separates responsibilities across the presentation, business, and persistence layers.
-
-```
-Angular Frontend
-        │
-        ▼
-REST Controllers
-        │
-        ▼
-Service Layer
-        │
-        ▼
-Repository Layer
-        │
-        ▼
-PostgreSQL Database
+```mermaid
+stateDiagram-v2
+  [*] --> DRAFT: create (STAFF / ADMIN)
+  DRAFT --> DRAFT: edit or delete (author / ADMIN)
+  DRAFT --> UNDER_REVIEW: submit (STAFF / ADMIN)
+  UNDER_REVIEW --> APPROVED: approve (ADMIN)
+  UNDER_REVIEW --> REJECTED: reject (ADMIN)
+  APPROVED --> [*]
+  REJECTED --> [*]
 ```
 
-### Frontend
+| Action | STAFF | ADMIN | AUDITOR |
+|---|:---:|:---:|:---:|
+| View documents | ✓ | ✓ | ✓ |
+| Create document | ✓ | ✓ | |
+| Edit / delete a `DRAFT` | own only | any | |
+| Submit for review | ✓ | ✓ | |
+| Approve / reject | | ✓ | |
+| View audit trail | | ✓ | ✓ |
+| Download compliance PDF | | ✓ | ✓ |
 
-- Angular 19
-- Standalone Components
-- Route Guards
-- HTTP Interceptors
-- Reactive Forms
-- SCSS
-- TypeScript
+## Quick start
 
-### Backend
+You need Java 17+, Node 20.19+ and PostgreSQL running locally.
 
-- Spring Boot
-- Spring Security
-- Spring Data JPA
-- Hibernate ORM
-- REST Controllers
-- Service Layer
-- Repository Layer
-- Exception Handling
+**1. Create the database**
 
----
-
-# 📁 Project Structure
-
-```text
-clinical-compliance-workflow-portal
-│
-├── backend
-│   ├── src
-│   │   ├── main
-│   │   │   ├── java
-│   │   │   │   └── com.clinicalportal
-│   │   │   │       ├── config
-│   │   │   │       ├── controller
-│   │   │   │       ├── dto
-│   │   │   │       ├── entity
-│   │   │   │       ├── exception
-│   │   │   │       ├── repository
-│   │   │   │       ├── security
-│   │   │   │       └── service
-│   │   │   │
-│   │   │   └── resources
-│   │   │       ├── application.properties
-│   │   │       └── reports
-│   │   │           └── compliance-report.jrxml
-│   │   │
-│   │   └── test
-│   │
-│   └── pom.xml
-│
-├── frontend
-│   ├── src
-│   │   └── app
-│   │       ├── core
-│   │       │   ├── guards
-│   │       │   ├── interceptors
-│   │       │   ├── models
-│   │       │   └── services
-│   │       │
-│   │       └── features
-│   │           ├── auth
-│   │           ├── dashboard
-│   │           ├── documents
-│   │           ├── review
-│   │           ├── audit
-│   │           └── reports
-│   │
-│   └── package.json
-│
-├── screenshots
-│
-└── README.md
+```bash
+createdb clinical_compliance_db
 ```
 
----
-
-# 🔄 Document Workflow
-
-```text
-                 Create Document
-                        │
-                        ▼
-                    DRAFT
-                        │
-        Submit for Review
-                        │
-                        ▼
-               UNDER REVIEW
-                  │       │
-          Approve │       │ Reject
-                  ▼       ▼
-             APPROVED   REJECTED
-```
-
-Every workflow transition is validated by the backend and recorded in the audit trail.
-
----
-
-# 🔒 Security Features
-
-- Spring Security Authentication
-- Role-Based Authorization
-- Admin, Staff & Auditor Roles
-- Route Protection (Angular Guards)
-- HTTP Authentication Interceptor
-- Global Exception Handling
-- Validation for Workflow Transitions
-- Protected REST Endpoints
-
----
-
-# 🌐 REST API Endpoints
-
-## Authentication
-
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/api/auth/me` |  Get currently authenticated user |
-
----
-
-## Documents
-
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/api/documents` | Get all documents |
-| GET | `/api/documents/{id}` | Get document by ID |
-| POST | `/api/documents` | Create document |
-| PUT | `/api/documents/{id}` | Update document |
-| DELETE | `/api/documents/{id}` | Delete document |
-
----
-
-## Workflow
-
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| POST | `/api/documents/{id}/submit` | Submit document |
-| POST | `/api/documents/{id}/approve` | Approve document |
-| POST | `/api/documents/{id}/reject` | Reject document |
-
----
-
-## Audit
-
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/api/audit` | Retrieve audit logs |
-| GET | `/api/documents/{id}/audit` | Get audit history for a specific document |
-
----
-
-## Reports
-
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/api/reports/compliance` | Generate Compliance PDF |
-
----
-
-# 💾 Database Entities
-
-The application uses a relational PostgreSQL database consisting of the following core entities:
-
-| Entity | Purpose |
-|---------|---------|
-| User | Stores authenticated users and roles |
-| Document | Clinical compliance documents |
-| AuditLog | Workflow history and audit trail |
-
----
-
-# 🎯 Enterprise Design Principles
-
-- Layered Architecture
-- RESTful API Design
-- Separation of Concerns
-- Dependency Injection
-- Repository Pattern
-- DTO Pattern
-- Exception Handling
-- Role-Based Access Control
-- Service-Oriented Business Logic
-- Responsive UI Design
-
-# 🚀 Getting Started
-
-## Prerequisites
-
-Before running the application, ensure the following tools are installed:
-
-| Software | Version |
-|-----------|----------|
-| Java | 21+ |
-| Maven | 3.9+ |
-| Node.js | 20+ |
-| Angular CLI | 19+ |
-| PostgreSQL | 16+  |
-| Git | Latest |
-
----
-
-# ⚙️ Backend Setup
-
-Navigate to the backend directory:
+**2. Start the backend** (tables are created on first run, and three demo users are seeded)
 
 ```bash
 cd backend
-```
-
-Configure your database in:
-
-```text
-src/main/resources/application.properties
-```
-
-Example configuration:
-
-```properties
-spring.datasource.url=jdbc:postgresql://localhost:5432/clinical_compliance_db
-spring.datasource.username=your_username
-spring.datasource.password=your_password
-
-spring.jpa.hibernate.ddl-auto=update
-spring.jpa.show-sql=true
-```
-
-Run the Spring Boot application:
-
-```bash
+SPRING_DATASOURCE_USERNAME=<your_pg_user> \
+SPRING_DATASOURCE_PASSWORD=<your_pg_password> \
 ./mvnw spring-boot:run
 ```
 
-The backend will start at:
+The API runs at <http://localhost:8080>.
 
-```
-http://localhost:8080
-```
-
----
-
-# 💻 Frontend Setup
-
-Navigate to the frontend directory:
+**3. Start the frontend**
 
 ```bash
 cd frontend
-```
-
-Install dependencies:
-
-```bash
 npm install
+npm start
 ```
 
-Run the Angular application:
+Open <http://localhost:4200> and sign in with one of the demo accounts.
 
-```bash
-ng serve
+| Role | Username | Password |
+|---|---|---|
+| Admin | `admin01` | `Admin@123` |
+| Staff | `staff01` | `Staff@123` |
+| Auditor | `auditor01` | `Auditor@123` |
+
+> [!TIP]
+> To see the whole workflow, log in as `staff01`, create a document and submit it. Then log in as `admin01` and approve it from the review queue. Finally, log in as `auditor01` to read the trail and download the PDF.
+
+> [!WARNING]
+> These accounts are seeded by `DataInitializer.java` for local demos only. Change or remove them before deploying anywhere.
+
+## API
+
+All endpoints are under `/api` and require HTTP Basic auth.
+
+| Method | Endpoint | Roles | Notes |
+|---|---|---|---|
+| `GET` | `/auth/me` | all | Current user and role |
+| `GET` | `/documents?status=` | all | Optional filter: `DRAFT`, `UNDER_REVIEW`, `APPROVED`, `REJECTED` |
+| `GET` | `/documents/{id}` | all | |
+| `POST` | `/documents` | STAFF, ADMIN | Created as `DRAFT`; `documentCode` must be unique (`409` if not) |
+| `PUT` | `/documents/{id}` | author, ADMIN | `DRAFT` only |
+| `DELETE` | `/documents/{id}` | author, ADMIN | `DRAFT` only; returns `204` |
+| `POST` | `/documents/{id}/submit` | STAFF, ADMIN | Body: `{"comments": "..."}` |
+| `POST` | `/documents/{id}/approve` | ADMIN | Body: `{"comments": "..."}` |
+| `POST` | `/documents/{id}/reject` | ADMIN | Body: `{"comments": "..."}` |
+| `GET` | `/documents/{id}/audit` | ADMIN, AUDITOR | Oldest first |
+| `GET` | `/audit` | ADMIN, AUDITOR | All events, newest first |
+| `GET` | `/reports/compliance` | ADMIN, AUDITOR | Returns `clinical-compliance-report.pdf` |
+
+Errors share one shape:
+
+```json
+{ "timestamp": "...", "status": 409, "error": "Conflict",
+  "message": "Only DRAFT documents can be submitted for review", "path": "/api/documents/4/submit" }
 ```
 
-The frontend will start at:
+## Screens
 
+| Documents | Document details |
+|---|---|
+| ![Document list](screenshots/documents-page.png) | ![Document details](screenshots/document-details.png) |
+| **Review queue** | **Audit trail** |
+| ![Review queue](screenshots/review-queue.png) | ![Audit trail](screenshots/audit-trail.png) |
+| **Compliance reports** | **Generated PDF** |
+| ![Compliance reports](screenshots/compliance-reports.png) | ![Generated PDF report](screenshots/generated-pdf-report.png) |
+
+More in [`screenshots/`](screenshots/): login, new document, staff dashboard.
+
+## Status and known limits
+
+| Area | Status |
+|---|---|
+| Workflow, roles, audit trail, PDF report | Working end to end (see screenshots) |
+| Frontend production build | `ng build` passes, with 4 SCSS files over the 4 kB style budget (warnings only) |
+| Automated tests | Not yet meaningful: the backend has only the default context test, and 6 of 7 frontend specs still import the old generated class names (`ReviewQueue` instead of `ReviewQueueComponent`), so `ng test` fails to compile |
+| File attachments | Metadata only: `fileName` and `filePath` are stored as text, and there is no upload or storage yet |
+
+What's next, in priority order:
+
+1. **Fix and extend the tests.** Rename the spec imports first. Then add `WorkflowService` tests that try every illegal transition and check that each one returns `409` without writing an audit row.
+2. **Record the full lifecycle.** Create, edit and delete aren't audited yet, only workflow transitions are.
+3. **Harden auth.** Replace Basic credentials kept in `sessionStorage` with token or session auth, and move the hard-coded API URL and CORS origin (`localhost`) into config.
+4. **Separation of duties.** Stop admins from approving documents they wrote, and check ownership on `submit`, which today lets any staff member submit any draft.
+5. **Production setup.** Use migrations (Flyway) instead of `ddl-auto=update`, add pagination, add real file storage, and add Docker Compose and CI.
+
+## Repository layout
+
+```text
+backend/                      Spring Boot API (Maven)
+  src/main/java/com/clinicalportal/
+    config/                   Security rules, CORS, demo-user seeding
+    controller/               REST endpoints
+    service/                  Document, workflow, audit and report logic
+    entity/ repository/       JPA entities (User, Document, AuditLog) and repositories
+    dto/ exception/           Request/response models, global error handling
+  src/main/resources/
+    application.properties    Database and server config
+    reports/compliance-report.jrxml   PDF template
+frontend/                     Angular 21 SPA (standalone components, signals)
+  src/app/core/               Auth service, guard, interceptor, API services, models
+  src/app/features/           auth · dashboard · documents · review · audit · reports
+screenshots/                  UI captures used in this README
 ```
-http://localhost:4200
-```
 
----
+## Author
 
-# 🔑 Demo Credentials
+Built by **Sinchana Shekhar** ([@SINCHANA-2986](https://github.com/SINCHANA-2986)).
 
-## Administrator
+Issues and pull requests are welcome. Please say in a PR which role(s) you tested the change with.
 
-| Username | Password |
-|----------|----------|
-| admin01 | admin123 |
+## License
 
----
-
-## Staff
-
-| Username | Password |
-|----------|----------|
-| staff01 | staff123 |
-
-> **Note:** These are sample credentials created for demonstration purposes.
-
----
-
-# 📈 Future Enhancements
-
-The project can be extended with enterprise features such as:
-
-- JWT Authentication
-- Refresh Token Support
-- File Upload & Storage
-- Email Notifications
-- Document Version Control
-- Advanced Search & Filtering
-- Pagination
-- Dashboard Charts & Analytics
-- Multi-Level Approval Workflow
-- Digital Signature Integration
-- Role & Permission Management
-- Docker Deployment
-- Kubernetes Support
-- CI/CD Pipeline
-- Cloud Deployment (AWS / Azure / GCP)
-
----
-
-# 🎯 Learning Outcomes
-
-Through this project, I gained hands-on experience with:
-
-- Full-Stack Enterprise Application Development
-- REST API Design
-- Spring Boot & Spring Security
-- Angular Standalone Components
-- Hibernate & Spring Data JPA
-- PostgreSQL Database Design
-- Authentication & Authorization
-- Workflow Engine Design
-- Audit Logging
-- JasperReports PDF Generation
-- Exception Handling
-- Layered Software Architecture
-- Responsive UI Development
-- Git & GitHub Version Control
-
----
-
-# ⭐ Project Highlights
-
-- Enterprise-style clinical document management portal
-- Secure role-based authentication using Spring Security
-- End-to-end document workflow management
-- Comprehensive audit trail for compliance monitoring
-- PDF report generation using JasperReports
-- Clean, responsive Angular 19 interface
-- Layered architecture following enterprise design principles
-- RESTful backend with separation of concerns
-- Professional dashboard with workflow analytics
-
----
-
-# 🏆 Key Achievements
-
-- Built a complete full-stack enterprise application
-- Developed 10+ REST API endpoints
-- Implemented secure role-based authentication
-- Designed a complete clinical document workflow
-- Generated compliance reports using JasperReports
-- Created a responsive Angular 19 dashboard
-- Implemented audit logging for every workflow transition
-- Applied layered architecture and SOLID design principles
-
-# 💡 Why This Project?
-
-This project was built to demonstrate the design and implementation of an enterprise-grade document management system with secure workflows and compliance tracking.
-
-It showcases practical experience with:
-
-- Designing RESTful APIs using Spring Boot
-- Building responsive Angular applications
-- Implementing role-based authentication and authorization
-- Managing workflow-driven business processes
-- Recording audit trails for compliance
-- Generating professional PDF reports with JasperReports
-- Applying layered architecture and software engineering best practices
-
-The project reflects the type of full-stack application commonly used in healthcare, pharmaceutical, and regulated enterprise environments.
-
-
-# 👩‍💻 Author
-
-**Sinchana Shekhar**
-
-Computer Science Engineering Graduate passionate about building scalable, secure, and enterprise-grade software solutions.
-
-- GitHub: https://github.com/SINCHANA-2986
-
----
-
-# 🤝 Contributing
-
-Contributions, suggestions, and improvements are welcome.
-
-1. Fork the repository.
-2. Create a feature branch.
-3. Commit your changes.
-4. Push the branch.
-5. Open a Pull Request.
-
----
-
-# 📄 License
-
-This project is intended for educational and portfolio purposes.
-
----
-
-<div align="center">
-
-### ⭐ If you found this project interesting, consider giving it a Star!
-
----
-
-<div align="center">
-
-### Built with ❤️ using Java, Spring Boot, Angular & PostgreSQL
-
-If you found this project useful, consider giving it a ⭐ on GitHub.
-
-
-</div>
+This project is for educational and portfolio use. No open-source license has been chosen yet, so please ask the author before reusing the code.
